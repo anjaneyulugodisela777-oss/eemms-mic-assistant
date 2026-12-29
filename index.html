@@ -25,7 +25,7 @@
 <body>
 <main>
   <h1>🎤 EEMMS Voice Input</h1>
-  <p>Mic button నొక్కి మాట్లాడండి. Text సరిచూసుకుని <b>Send to Dashboard</b> నొక్కండి.</p>
+  <p>మాట్లాడండి. Text automatically dashboard కి వెళ్తుంది.</p>
 
   <div class="row" role="group" aria-label="Language">
     <button type="button" id="langTe" aria-pressed="true">తెలుగు</button>
@@ -38,7 +38,6 @@
   <div class="row">
     <button type="button" id="mic">🎤 Start Mic</button>
     <button type="button" id="send" class="secondary">Send to Dashboard</button>
-    <button type="button" id="copy" class="secondary">Copy</button>
   </div>
   <p><small>Chrome / Edge లో best గా పనిచేస్తుంది. Browser mic permission అడిగితే Allow ఇవ్వండి.</small></p>
 </main>
@@ -120,7 +119,10 @@
     };
     recognition.onend = function () {
       stopUi();
-      if (textEl.value.trim()) setStatus('Text ready. సరిచూసి Send నొక్కండి.');
+      if (textEl.value.trim()) {
+        setStatus('Text ready. Dashboard కి పంపుతున్నాను…');
+        if (requestId) setTimeout(sendToDashboard, 700);
+      }
     };
 
     try { recognition.start(); }
@@ -132,7 +134,7 @@
     else start();
   };
 
-  document.getElementById('send').onclick = function () {
+  function sendToDashboard() {
     var value = textEl.value.trim();
     if (!value) { setStatus('ముందు mic తో మాట్లాడండి లేదా text type చేయండి.'); return; }
     if (window.opener && !window.opener.closed) {
@@ -149,14 +151,8 @@
     } else {
       setStatus('Dashboard window దొరకలేదు. Copy చేసి paste చేయండి.');
     }
-  };
-
-  document.getElementById('copy').onclick = function () {
-    textEl.select();
-    if (navigator.clipboard) navigator.clipboard.writeText(textEl.value);
-    else document.execCommand('copy');
-    setStatus('Copied.');
-  };
+  }
+  document.getElementById('send').onclick = sendToDashboard;
 
   // Start automatically when opened from the dashboard mic button, so the
   // user only has to allow the mic and speak. Some browsers require a tap
