@@ -39,6 +39,16 @@
   </div>
 
   <p id="status" aria-live="polite">Ready</p>
+  <div id="waves" aria-hidden="true" style="display:none;gap:4px;align-items:center;height:28px;margin:6px 0">
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <style>
+    #waves span{width:5px;background:#c0392b;border-radius:3px;animation:wave 0.7s infinite ease-in-out}
+    #waves span:nth-child(1){height:10px}#waves span:nth-child(2){height:22px;animation-delay:.1s}
+    #waves span:nth-child(3){height:28px;animation-delay:.2s}#waves span:nth-child(4){height:20px;animation-delay:.3s}
+    #waves span:nth-child(5){height:12px;animation-delay:.4s}
+    @keyframes wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
+  </style>
   <textarea id="text" placeholder="మీరు మాట్లాడిన text ఇక్కడ వస్తుంది…"></textarea>
 
   <div class="row">
@@ -90,7 +100,7 @@
 
   function setStatus(msg, isListening) {
     statusEl.textContent = msg;
-    statusEl.className = isListening ? 'listening' : '';
+    statusEl.className = isListening ? 'listening' : ''; document.getElementById('waves').style.display = isListening ? 'flex' : 'none';
   }
 
   function setLang(next) {
