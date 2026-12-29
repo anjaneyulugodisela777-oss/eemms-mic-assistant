@@ -46,7 +46,7 @@
 (function () {
   var params = new URLSearchParams(location.search);
   var requestId = params.get('requestId') || '';
-  var lang = params.get('lang') === 'en-IN' ? 'en-IN' : 'te-IN';
+  var lang = ['en-IN','hi-IN'].indexOf(params.get('lang')) >= 0 ? params.get('lang') : 'te-IN';
 
   var statusEl = document.getElementById('status');
   var textEl = document.getElementById('text');
