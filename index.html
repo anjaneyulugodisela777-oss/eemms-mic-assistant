@@ -38,6 +38,7 @@
   <div class="row">
     <button type="button" id="mic">🎤 Start Mic</button>
     <button type="button" id="send" class="secondary">Send to Dashboard</button>
+    <button type="button" id="back" class="secondary">⬅ Back to Dashboard</button>
   </div>
   <p><small>Chrome / Edge లో best గా పనిచేస్తుంది. Browser mic permission అడిగితే Allow ఇవ్వండి.</small></p>
 </main>
@@ -146,12 +147,14 @@
         { type: 'EEMMS_VOICE_RESULT', requestId: requestId, text: value },
         '*'
       );
-      setStatus('Dashboard కి పంపించాను. Next field mic నొక్కండి.');
+      setStatus('Dashboard కి పంపించాను.');
+      setTimeout(function () { window.close(); }, 500);
     } else {
       setStatus('Dashboard window దొరకలేదు. Copy చేసి paste చేయండి.');
     }
   }
   document.getElementById('send').onclick = sendToDashboard;
+  document.getElementById('back').onclick = function () { window.close(); };
 
   // Start automatically when opened from the dashboard mic button, so the
   // user only has to allow the mic and speak. Some browsers require a tap
