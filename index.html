@@ -146,8 +146,7 @@
         { type: 'EEMMS_VOICE_RESULT', requestId: requestId, text: value },
         '*'
       );
-      setStatus('Dashboard కి పంపించాను.');
-      setTimeout(function () { window.close(); }, 350);
+      setStatus('Dashboard కి పంపించాను. Next field mic నొక్కండి.');
     } else {
       setStatus('Dashboard window దొరకలేదు. Copy చేసి paste చేయండి.');
     }
@@ -157,6 +156,14 @@
   // Start automatically when opened from the dashboard mic button, so the
   // user only has to allow the mic and speak. Some browsers require a tap
   // first; the Start Mic button remains as the fallback.
+  window.addEventListener('message', function (event) {
+    var d = event.data || {};
+    if (d.type !== 'EEMMS_VOICE_START') return;
+    requestId = d.requestId || requestId;
+    if (d.lang) setLang(d.lang);
+    textEl.value = ''; finalText = '';
+    start();
+  });
   if (params.get('autostart') === '1') start();
 })();
 </script>
