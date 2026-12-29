@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EEMMS Voice Input</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font:16px Arial,sans-serif;background:#FAF4E8;color:#402e2a;padding:20px}
+  main{max-width:560px;margin:auto;background:#fff;border:1px solid #C4A066;border-radius:14px;padding:20px}
+  h1{font-size:22px;color:#86251F;margin:0 0 6px}
+  p{line-height:1.45}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+  button{border:1px solid #A57A36;background:#B52A24;color:#fff;border-radius:9px;
+         padding:13px 18px;font-weight:700;font-size:16px;cursor:pointer;min-height:48px}
+  button.secondary{background:#FFF1DC;color:#86251F}
+  button[aria-pressed="true"]{background:#86251F;color:#FFE5B5}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  textarea{width:100%;min-height:110px;font:17px Arial,sans-serif;padding:12px;
+           border:1px solid #C4A066;border-radius:9px}
+  #status{font-weight:700;color:#704B31;min-height:24px}
+  .listening{color:#B52A24!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>🎤 EEMMS Voice Input</h1>
+  <p>Mic button నొక్కి మాట్లాడండి. Text సరిచూసుకుని <b>Send to Dashboard</b> నొక్కండి.</p>
+
+  <div class="row" role="group" aria-label="Language">
+    <button type="button" id="langTe" aria-pressed="true">తెలుగు</button>
+    <button type="button" id="langEn" class="secondary" aria-pressed="false">English</button>
+  </div>
+
+  <p id="status" aria-live="polite">Ready</p>
+  <textarea id="text" placeholder="మీరు మాట్లాడిన text ఇక్కడ వస్తుంది…"></textarea>
+
+  <div class="row">
+    <button type="button" id="mic">🎤 Start Mic</button>
+    <button type="button" id="send" class="secondary">Send to Dashboard</button>
+    <button type="button" id="copy" class="secondary">Copy</button>
+  </div>
+  <p><small>Chrome / Edge లో best గా పనిచేస్తుంది. Browser mic permission అడిగితే Allow ఇవ్వండి.</small></p>
+</main>
+
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var requestId = params.get('requestId') || '';
+  var lang = params.get('lang') === 'en-IN' ? 'en-IN' : 'te-IN';
+
+  var statusEl = document.getElementById('status');
+  var textEl = document.getElementById('text');
+  var micBtn = document.getElementById('mic');
+  var langTe = document.getElementById('langTe');
+  var langEn = document.getElementById('langEn');
+
+  var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var recognition = null;
+  var listening = false;
+  var finalText = '';
+
+  function setStatus(msg, isListening) {
+    statusEl.textContent = msg;
+    statusEl.className = isListening ? 'listening' : '';
+  }
+
+  function setLang(next) {
+    lang = next;
+    langTe.setAttribute('aria-pressed', String(lang === 'te-IN'));
+    langEn.setAttribute('aria-pressed', String(lang === 'en-IN'));
+    langTe.className = lang === 'te-IN' ? '' : 'secondary';
+    langEn.className = lang === 'en-IN' ? '' : 'secondary';
+    if (recognition) recognition.lang = lang;
+  }
+  langTe.onclick = function () { setLang('te-IN'); };
+  langEn.onclick = function () { setLang('en-IN'); };
+  setLang(lang);
+
+  function stopUi() {
+    listening = false;
+    micBtn.textContent = '🎤 Start Mic';
+  }
+
+  function start() {
+    if (!Recognition) {
+      setStatus('ఈ browser లో voice recognition లేదు. Chrome / Edge try చేయండి.');
+      return;
+    }
+    finalText = textEl.value ? textEl.value.trim() + ' ' : '';
+    recognition = new Recognition();
+    recognition.lang = lang;
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = function () {
+      listening = true;
+      micBtn.textContent = '⏹ Stop';
+      setStatus(lang === 'te-IN' ? 'వింటున్నాను… మాట్లాడండి' : 'Listening… speak now', true);
+    };
+    recognition.onresult = function (event) {
+      var interim = '';
+      for (var i = event.resultIndex; i < event.results.length; i++) {
+        var transcript = event.results[i][0].transcript;
+        if (event.results[i].isFinal) finalText += transcript;
+        else interim += transcript;
+      }
+      textEl.value = (finalText + interim).trim();
+    };
+    recognition.onerror = function (event) {
+      var messages = {
+        'not-allowed': 'Mic permission block అయింది. Address bar దగ్గర mic/site settings లో Allow ఇవ్వండి.',
+        'service-not-allowed': 'Mic permission block అయింది. Site settings లో Allow ఇవ్వండి.',
+        'no-speech': 'Voice వినిపించలేదు. మళ్లీ try చేయండి.',
+        'audio-capture': 'Mic దొరకలేదు. Device mic check చేయండి.',
+        'network': 'Network problem వల్ల voice recognition ఆగింది. మళ్లీ try చేయండి.'
+      };
+      setStatus(messages[event.error] || ('Mic error: ' + event.error));
+    };
+    recognition.onend = function () {
+      stopUi();
+      if (textEl.value.trim()) setStatus('Text ready. సరిచూసి Send నొక్కండి.');
+    };
+
+    try { recognition.start(); }
+    catch (e) { setStatus('Mic start కాలేదు: ' + e.message); }
+  }
+
+  micBtn.onclick = function () {
+    if (listening && recognition) recognition.stop();
+    else start();
+  };
+
+  document.getElementById('send').onclick = function () {
+    var value = textEl.value.trim();
+    if (!value) { setStatus('ముందు mic తో మాట్లాడండి లేదా text type చేయండి.'); return; }
+    if (window.opener && !window.opener.closed) {
+      // The Apps Script dashboard runs on a googleusercontent.com origin that
+      // changes per deployment, so it cannot be named exactly here. Only the
+      // transcript the user just spoke and approved with Send is posted, and
+      // the dashboard validates that this page's origin sent it.
+      window.opener.postMessage(
+        { type: 'EEMMS_VOICE_RESULT', requestId: requestId, text: value },
+        '*'
+      );
+      setStatus('Dashboard కి పంపించాను.');
+      setTimeout(function () { window.close(); }, 350);
+    } else {
+      setStatus('Dashboard window దొరకలేదు. Copy చేసి paste చేయండి.');
+    }
+  };
+
+  document.getElementById('copy').onclick = function () {
+    textEl.select();
+    if (navigator.clipboard) navigator.clipboard.writeText(textEl.value);
+    else document.execCommand('copy');
+    setStatus('Copied.');
+  };
+
+  // Start automatically when opened from the dashboard mic button, so the
+  // user only has to allow the mic and speak. Some browsers require a tap
+  // first; the Start Mic button remains as the fallback.
+  if (params.get('autostart') === '1') start();
+})();
+</script>
+</body>
+</html>
