@@ -91,8 +91,8 @@
     recognition = new Recognition();
     recognition.lang = lang;
     recognition.interimResults = true;
-    recognition.continuous = false;
-    recognition.maxAlternatives = 1;
+    recognition.continuous = true;
+    recognition.maxAlternatives = 3;
 
     recognition.onstart = function () {
       listening = true;
