@@ -75,6 +75,7 @@
   var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   var recognition = null;
   var listening = false;
+  var wantListening = false;
   var finalText = '';
   var numberMode = true;
   var digitWords = {zero:'0',oh:'0',one:'1',two:'2',three:'3',four:'4',five:'5',six:'6',seven:'7',eight:'8',nine:'9',ten:'10',eleven:'11',twelve:'12',thirteen:'13',fourteen:'14',fifteen:'15',sixteen:'16',seventeen:'17',eighteen:'18',nineteen:'19',twenty:'20',thirty:'30',forty:'40',fifty:'50',sixty:'60',seventy:'70',eighty:'80',ninety:'90',point:'.',decimal:'.'};
@@ -126,11 +127,12 @@
       setStatus('ఈ browser లో voice recognition లేదు. Chrome / Edge try చేయండి.');
       return;
     }
+    wantListening = true;
     finalText = textEl.value ? textEl.value.trim() + ' ' : '';
     recognition = new Recognition();
     recognition.lang = lang;
     recognition.interimResults = true;
-    recognition.continuous = false;
+    recognition.continuous = true;
     recognition.maxAlternatives = 1;
 
     recognition.onstart = function () {
@@ -158,6 +160,7 @@
       setStatus(messages[event.error] || ('Mic error: ' + event.error));
     };
     recognition.onend = function () {
+      if (wantListening) { try { recognition.start(); return; } catch (e) {} }
       stopUi();
       if (textEl.value.trim()) {
         setStatus('Text ready. Dashboard కి పంపుతున్నాను…');
@@ -170,7 +173,7 @@
   }
 
   micBtn.onclick = function () {
-    if (listening && recognition) recognition.stop();
+    if (listening && recognition) { wantListening = false; recognition.stop(); }
     else start();
   };
 
