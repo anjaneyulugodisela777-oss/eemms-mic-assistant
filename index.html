@@ -207,10 +207,10 @@
     if (d.lang) setLang(d.lang);
     if (d.fieldLabel) document.getElementById('fieldLabel').textContent = '🎙 ' + d.fieldLabel;
     textEl.value = ''; finalText = '';
-    start();
+    setStatus('🎤 Start Mic నొక్కి మాట్లాడండి');
   });
   if (params.get('fieldLabel')) document.getElementById('fieldLabel').textContent = '🎙 ' + params.get('fieldLabel');
-  if (params.get('autostart') === '1') start();
+  setStatus('🎤 Start Mic నొక్కి మాట్లాడండి');
 })();
 </script>
 </body>
