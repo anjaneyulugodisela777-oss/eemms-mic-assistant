@@ -59,6 +59,26 @@
   var recognition = null;
   var listening = false;
   var finalText = '';
+  var numberMode = true;
+  var digitWords = {zero:'0',oh:'0',one:'1',two:'2',three:'3',four:'4',five:'5',six:'6',seven:'7',eight:'8',nine:'9',ten:'10',eleven:'11',twelve:'12',thirteen:'13',fourteen:'14',fifteen:'15',sixteen:'16',seventeen:'17',eighteen:'18',nineteen:'19',twenty:'20',thirty:'30',forty:'40',fifty:'50',sixty:'60',seventy:'70',eighty:'80',ninety:'90',point:'.',decimal:'.'};
+  function toNumbers(text) {
+    var words = String(text).toLowerCase().replace(/,/g,' ').split(/\s+/).filter(Boolean);
+    var out = '', buf = '';
+    words.forEach(function(w){
+      if (digitWords[w] !== undefined) { buf += digitWords[w]; }
+      else if (/^[0-9.]+$/.test(w)) { buf += w; }
+      else { if (buf) { out += (out?' ':'') + buf; buf=''; } out += (out?' ':'') + w; }
+    });
+    if (buf) out += (out?' ':'') + buf;
+    return out;
+  }
+  function applyMode() {
+    if (numberMode && textEl.value.trim()) textEl.value = toNumbers(textEl.value);
+    document.getElementById('modeNumbers').classList.toggle('active', numberMode);
+    document.getElementById('modeWords').classList.toggle('active', !numberMode);
+  }
+  document.getElementById('modeNumbers').onclick = function(){ numberMode = true; applyMode(); };
+  document.getElementById('modeWords').onclick = function(){ numberMode = false; applyMode(); };
 
   function setStatus(msg, isListening) {
     statusEl.textContent = msg;
@@ -106,7 +126,7 @@
         if (event.results[i].isFinal) finalText += transcript;
         else interim += transcript;
       }
-      textEl.value = (finalText + interim).trim();
+      textEl.value = (finalText + interim).trim(); if (numberMode) textEl.value = toNumbers(textEl.value);
     };
     recognition.onerror = function (event) {
       var messages = {
