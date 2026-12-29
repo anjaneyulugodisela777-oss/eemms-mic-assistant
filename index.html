@@ -15,6 +15,7 @@
          padding:13px 18px;font-weight:700;font-size:16px;cursor:pointer;min-height:48px}
   button.secondary{background:#FFF1DC;color:#86251F}
   button[aria-pressed="true"]{background:#86251F;color:#FFE5B5}
+  button.active{background:#86251F;color:#FFE5B5}
   button:disabled{opacity:.55;cursor:not-allowed}
   textarea{width:100%;min-height:110px;font:17px Arial,sans-serif;padding:12px;
            border:1px solid #C4A066;border-radius:9px}
@@ -30,6 +31,11 @@
   <div class="row" role="group" aria-label="Language">
     <button type="button" id="langTe" aria-pressed="true">తెలుగు</button>
     <button type="button" id="langEn" class="secondary" aria-pressed="false">English</button>
+  </div>
+
+  <div class="row" role="group" aria-label="Numbers or words">
+    <button type="button" id="modeNumbers" class="active">123 Numbers</button>
+    <button type="button" id="modeWords" class="secondary">ABC Words</button>
   </div>
 
   <p id="status" aria-live="polite">Ready</p>
@@ -75,7 +81,9 @@
   function applyMode() {
     if (numberMode && textEl.value.trim()) textEl.value = toNumbers(textEl.value);
     document.getElementById('modeNumbers').classList.toggle('active', numberMode);
+    document.getElementById('modeNumbers').classList.toggle('secondary', !numberMode);
     document.getElementById('modeWords').classList.toggle('active', !numberMode);
+    document.getElementById('modeWords').classList.toggle('secondary', numberMode);
   }
   document.getElementById('modeNumbers').onclick = function(){ numberMode = true; applyMode(); };
   document.getElementById('modeWords').onclick = function(){ numberMode = false; applyMode(); };
@@ -174,7 +182,10 @@
     }
   }
   document.getElementById('send').onclick = sendToDashboard;
-  document.getElementById('back').onclick = function () { window.close(); };
+  document.getElementById('back').onclick = function () {
+    window.close();
+    setTimeout(function(){ if (params.get('returnUrl')) location.href = params.get('returnUrl'); else history.back(); }, 300);
+  };
 
   // Start automatically when opened from the dashboard mic button, so the
   // user only has to allow the mic and speak. Some browsers require a tap
