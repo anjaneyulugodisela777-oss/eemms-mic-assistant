@@ -160,7 +160,6 @@
       setStatus(messages[event.error] || ('Mic error: ' + event.error));
     };
     recognition.onend = function () {
-      if (wantListening) { try { recognition.start(); return; } catch (e) {} }
       stopUi();
       if (textEl.value.trim()) {
         setStatus('Text ready. Dashboard కి పంపుతున్నాను…');
