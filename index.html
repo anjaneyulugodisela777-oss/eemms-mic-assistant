@@ -38,6 +38,7 @@
     <button type="button" id="modeWords" class="secondary">ABC Words</button>
   </div>
 
+  <p id="fieldLabel" style="font-weight:700;color:#7a1f1f"></p>
   <p id="status" aria-live="polite">Ready</p>
   <div id="waves" aria-hidden="true" style="display:none;gap:4px;align-items:center;height:28px;margin:6px 0">
     <span></span><span></span><span></span><span></span><span></span>
@@ -185,8 +186,7 @@
         { type: 'EEMMS_VOICE_RESULT', requestId: requestId, text: value },
         '*'
       );
-      setStatus('Dashboard కి పంపించాను.');
-      setTimeout(function () { window.close(); }, 500);
+      setStatus('Dashboard కి పంపించాను. Next field ready…');
     } else {
       setStatus('Dashboard window దొరకలేదు. Copy చేసి paste చేయండి.');
     }
@@ -205,9 +205,11 @@
     if (d.type !== 'EEMMS_VOICE_START') return;
     requestId = d.requestId || requestId;
     if (d.lang) setLang(d.lang);
+    if (d.fieldLabel) document.getElementById('fieldLabel').textContent = '🎙 ' + d.fieldLabel;
     textEl.value = ''; finalText = '';
     start();
   });
+  if (params.get('fieldLabel')) document.getElementById('fieldLabel').textContent = '🎙 ' + params.get('fieldLabel');
   if (params.get('autostart') === '1') start();
 })();
 </script>
