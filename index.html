@@ -192,7 +192,7 @@
         { type: 'EEMMS_VOICE_RESULT', requestId: requestId, text: value },
         '*'
       );
-      setStatus('Dashboard కి పంపించాను. Next field ready…');
+      setStatus('Dashboard కి పంపించాను. Next field ready…'); try{window.opener.focus();}catch(e){}
     } else {
       setStatus('Dashboard window దొరకలేదు. Copy చేసి paste చేయండి.');
     }
@@ -213,10 +213,10 @@
     setLang('en-IN');
     if (d.fieldLabel) document.getElementById('fieldLabel').textContent = '🎙 ' + d.fieldLabel;
     textEl.value = ''; finalText = '';
-    setStatus('🎤 Start Mic నొక్కి మాట్లాడండి');
+    setStatus('🎤 Mic start అవుతోంది…'); setTimeout(start, 200);
   });
   if (params.get('fieldLabel')) document.getElementById('fieldLabel').textContent = '🎙 ' + params.get('fieldLabel');
-  setStatus('🎤 Start Mic నొక్కి మాట్లాడండి');
+  setStatus('🎤 Mic start అవుతోంది…'); setTimeout(start, 300);
 })();
 </script>
 </body>
