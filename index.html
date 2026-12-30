@@ -28,7 +28,7 @@
   <h1>🎤 EEMMS Voice Input</h1>
   <p>మాట్లాడండి. Text automatically dashboard కి వెళ్తుంది.</p>
 
-  <div class="row" role="group" aria-label="Language">
+  <div class="row" role="group" aria-label="Language" style="display:none">
     <button type="button" id="langTe" aria-pressed="true">తెలుగు</button>
     <button type="button" id="langEn" class="secondary" aria-pressed="false">English</button>
   </div>
@@ -78,7 +78,7 @@
   var wantListening = false;
   var finalText = '';
   var numberMode = true;
-  var digitWords = {zero:'0',oh:'0',one:'1',two:'2',three:'3',four:'4',five:'5',six:'6',seven:'7',eight:'8',nine:'9',ten:'10',eleven:'11',twelve:'12',thirteen:'13',fourteen:'14',fifteen:'15',sixteen:'16',seventeen:'17',eighteen:'18',nineteen:'19',twenty:'20',thirty:'30',forty:'40',fifty:'50',sixty:'60',seventy:'70',eighty:'80',ninety:'90',point:'.',decimal:'.'};
+  var digitWords = {'జీరో':'0','వన్':'1','టూ':'2','త్రీ':'3','త్రి':'3','ఫోర్':'4','ఫైవ్':'5','సిక్స్':'6','సెవెన్':'7','ఎయిట్':'8','నైన్':'9','టెన్':'10','ఎలెవెన్':'11','ట్వెల్వ్':'12','పాయింట్':'.','సున్నా':'0','ఒకటి':'1','రెండు':'2','మూడు':'3','నాలుగు':'4','ఐదు':'5','ఆరు':'6','ఏడు':'7','ఎనిమిది':'8','తొమ్మిది':'9','పది':'10',zero:'0',oh:'0',one:'1',two:'2',three:'3',four:'4',five:'5',six:'6',seven:'7',eight:'8',nine:'9',ten:'10',eleven:'11',twelve:'12',thirteen:'13',fourteen:'14',fifteen:'15',sixteen:'16',seventeen:'17',eighteen:'18',nineteen:'19',twenty:'20',thirty:'30',forty:'40',fifty:'50',sixty:'60',seventy:'70',eighty:'80',ninety:'90',point:'.',decimal:'.'};
   function toNumbers(text) {
     var words = String(text).toLowerCase().replace(/,/g,' ').split(/\s+/).filter(Boolean);
     var out = '', buf = '';
