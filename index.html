@@ -54,8 +54,8 @@
 
   <div class="row">
     <button type="button" id="mic">🎤 Start Mic</button>
-    <button type="button" id="send" class="secondary">Send to Dashboard</button>
-    <button type="button" id="back" class="secondary">⬅ Back to Dashboard</button>
+    <button type="button" id="send" class="secondary">OK</button>
+    <button type="button" id="back" class="secondary">⬅ Back to Menu</button>
   </div>
   <p><small>Chrome / Edge లో best గా పనిచేస్తుంది. Browser mic permission అడిగితే Allow ఇవ్వండి.</small></p>
 </main>
@@ -64,7 +64,7 @@
 (function () {
   var params = new URLSearchParams(location.search);
   var requestId = params.get('requestId') || '';
-  var lang = ['en-IN','hi-IN'].indexOf(params.get('lang')) >= 0 ? params.get('lang') : 'te-IN';
+  var lang = 'en-IN';
 
   var statusEl = document.getElementById('status');
   var textEl = document.getElementById('text');
@@ -147,7 +147,11 @@
         if (event.results[i].isFinal) finalText += transcript;
         else interim += transcript;
       }
-      textEl.value = (finalText + interim).trim(); if (numberMode) textEl.value = toNumbers(textEl.value);
+      var spoken = (finalText + interim).trim();
+      spoken = spoken.replace(/సత్యసాయి/g,'Satyasai').replace(/హాస్పిటల్/g,'Hospital').replace(/ఓకే/g,'ok');
+      var okMatch = spoken.match(/^(.*?)\b(ok|okay)\s*$/i);
+      if (okMatch && event.results[event.results.length-1].isFinal) { spoken = okMatch[1].trim(); textEl.value = numberMode ? toNumbers(spoken) : spoken; if (recognition) recognition.stop(); setTimeout(sendToDashboard, 300); return; }
+      textEl.value = spoken; if (numberMode) textEl.value = toNumbers(textEl.value);
     };
     recognition.onerror = function (event) {
       var messages = {
@@ -206,7 +210,7 @@
     var d = event.data || {};
     if (d.type !== 'EEMMS_VOICE_START') return;
     requestId = d.requestId || requestId;
-    if (d.lang) setLang(d.lang);
+    setLang('en-IN');
     if (d.fieldLabel) document.getElementById('fieldLabel').textContent = '🎙 ' + d.fieldLabel;
     textEl.value = ''; finalText = '';
     setStatus('🎤 Start Mic నొక్కి మాట్లాడండి');
